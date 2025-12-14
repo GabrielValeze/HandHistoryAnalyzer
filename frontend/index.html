@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poker Hand History Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS de fallback */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #4ecca3;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .upload-section {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            border: 2px dashed rgba(78, 204, 163, 0.5);
+        }
+        
+        .upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(45deg, #4ecca3, #32a852);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(78, 204, 163, 0.4);
+            background: linear-gradient(45deg, #3db891, #2a8e42);
+        }
+        
+        .file-name {
+            margin-top: 15px;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        
+        #loader {
+            text-align: center;
+            color: #4ecca3;
+            margin: 30px 0;
+            padding: 20px;
+            font-size: 1.2em;
+            display: none;
+        }
+        
+        #loader.show {
+            display: block;
+        }
+        
+        #resultTitle {
+            text-align: center;
+            color: #4ecca3;
+            margin: 40px 0 30px 0;
+            font-size: 1.8em;
+        }
+        
+        .hand {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #4ecca3;
+            margin: 25px 0;
+            padding: 25px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .hand:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+        
+        .hand h3 {
+            color: #4ecca3;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+        
+        .hand p {
+            margin: 10px 0;
+            color: #e0e0e0;
+        }
+        
+        .hand strong {
+            color: #32a852;
+            margin-right: 10px;
+        }
+        
+        .actions {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .actions h4 {
+            color: #ffcc00;
+            margin: 15px 0 10px 0;
+            font-size: 1.1em;
+        }
+        
+        .actions pre {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.95em;
+            color: #e0e0e0;
+            margin: 10px 0;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .stats {
+            background: rgba(78, 204, 163, 0.1);
+            border: 1px solid #4ecca3;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .stats h4 {
+            color: #4ecca3;
+            margin-bottom: 15px;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .upload-btn {
+                padding: 14px 28px;
+                font-size: 1em;
+            }
+            
+            .hand {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🃏 Poker Hand History Analyzer</h1>
+        
+        <div class="upload-section">
+            <input type="file" id="fileInput" accept=".txt" class="hidden">
+            <button id="uploadBtn" class="upload-btn">
+                📁 Escolher Arquivo
+            </button>
+            <div id="fileName" class="file-name">Nenhum arquivo escolhido</div>
+        </div>
+        
+        <div id="loader" class="hidden">
+            <div style="display: inline-block; margin-right: 10px;">
+                <div style="
+                    width: 20px;
+                    height: 20px;
+                    border: 3px solid #4ecca3;
+                    border-top: 3px solid transparent;
+                    border-radius: 50%;
+                    animation: spin 1s linear infinite;
+                "></div>
+            </div>
+            Processando...
+        </div>
+        
+        <h2 id="resultTitle"></h2>
+        
+        <div id="handList"></div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // CSS para a animação do spinner
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
